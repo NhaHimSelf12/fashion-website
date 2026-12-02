@@ -27,7 +27,8 @@
             </div>
             
             <div class="space-y-6">
-                @foreach($cart as $id => $item)
+                @foreach($cart as $cartKey => $item)
+                    @php $itemSize = $item['size'] ?? 'M'; @endphp
                     <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 border-b border-gray-100 dark:border-gray-800 pb-6 relative group">
                         <div class="w-full sm:w-3/5 flex items-center gap-4">
                             <div class="w-24 h-32 shrink-0 bg-gray-100 dark:bg-gray-800 overflow-hidden">
@@ -35,12 +36,39 @@
                             </div>
                             <div>
                                 <h3 class="font-serif text-lg font-bold text-gray-900 dark:text-white mb-1">{{ $item['name'] }}</h3>
-                                <p class="text-sm text-gray-500 dark:text-gray-400">${{ number_format($item['price'], 2) }}</p>
+                                <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">${{ number_format($item['price'], 2) }}</p>
+                                <form action="{{ route('cart.update') }}" method="POST" class="inline-flex items-center gap-2">
+                                    @csrf
+                                    <input type="hidden" name="cart_key" value="{{ $cartKey }}">
+                                    <input type="hidden" name="quantity" value="{{ $item['quantity'] }}">
+                                    <label class="text-[10px] uppercase tracking-widest text-gray-400">Size:</label>
+                                    <select name="size" onchange="this.form.submit()" class="bg-transparent border border-gray-200 dark:border-gray-700 rounded-sm px-2 py-0.5 text-xs text-gray-900 dark:text-white">
+                                        @foreach(['S', 'M', 'L', 'XL'] as $sz)
+                                            <option value="{{ $sz }}" {{ $itemSize === $sz ? 'selected' : '' }} class="text-gray-900">{{ $sz }}</option>
+                                        @endforeach
+                                    </select>
+                                </form>
                             </div>
                         </div>
-                        <div class="w-full sm:w-1/5 flex sm:justify-center items-center justify-between sm:justify-center">
+                        <div class="w-full sm:w-1/5 flex sm:justify-center items-center justify-between">
                             <span class="sm:hidden text-xs uppercase tracking-widest text-gray-400">Quantity</span>
-                            <span class="font-medium text-gray-900 dark:text-white">x{{ $item['quantity'] }}</span>
+                            <div class="inline-flex items-center border border-gray-200 dark:border-gray-700 rounded-sm">
+                                <form action="{{ route('cart.update') }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="cart_key" value="{{ $cartKey }}">
+                                    <input type="hidden" name="size" value="{{ $itemSize }}">
+                                    <input type="hidden" name="quantity" value="{{ max(1, $item['quantity'] - 1) }}">
+                                    <button type="submit" {{ $item['quantity'] <= 1 ? 'disabled' : '' }} class="px-2.5 py-1 text-xs text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-zinc-800 disabled:opacity-40">-</button>
+                                </form>
+                                <span class="px-3 py-1 text-sm font-medium text-gray-900 dark:text-white">{{ $item['quantity'] }}</span>
+                                <form action="{{ route('cart.update') }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="cart_key" value="{{ $cartKey }}">
+                                    <input type="hidden" name="size" value="{{ $itemSize }}">
+                                    <input type="hidden" name="quantity" value="{{ $item['quantity'] + 1 }}">
+                                    <button type="submit" class="px-2.5 py-1 text-xs text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-zinc-800">+</button>
+                                </form>
+                            </div>
                         </div>
                         <div class="w-full sm:w-1/5 flex flex-col sm:items-end justify-between sm:justify-center gap-2">
                             <div class="flex justify-between w-full sm:w-auto items-center">
@@ -49,7 +77,7 @@
                             </div>
                             <form action="{{ route('cart.remove') }}" method="POST" class="text-right">
                                 @csrf
-                                <input type="hidden" name="product_id" value="{{ $id }}">
+                                <input type="hidden" name="cart_key" value="{{ $cartKey }}">
                                 <button type="submit" class="text-xs text-red-500 hover:text-red-700 uppercase tracking-wider font-semibold"><i class="fa-solid fa-trash-can mr-1"></i> Remove</button>
                             </form>
                         </div>
@@ -81,28 +109,17 @@
                     <div class="space-y-5 mb-8">
                         <div>
                             <label class="block text-xs font-semibold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400 mb-2" for="name">Full Name</label>
-                            <input class="w-full bg-transparent border-0 border-b border-gray-300 dark:border-gray-700 px-0 py-2 text-gray-900 dark:text-white placeholder-gray-400 focus:ring-0 focus:border-gray-900 dark:focus:border-white transition-colors text-sm" id="name" name="name" type="text" required placeholder="John Doe">
+                            <input class="w-full bg-transparent border-0 border-b border-gray-300 dark:border-gray-700 px-0 py-2 text-gray-900 dark:text-white placeholder-gray-400 focus:ring-0 focus:border-gray-900 dark:focus:border-white transition-colors text-sm" id="name" name="name" type="text" value="{{ old('name', Auth::user()->name ?? '') }}" required placeholder="John Doe">
                         </div>
 
                         <div>
                             <label class="block text-xs font-semibold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400 mb-2" for="phone">Phone Number</label>
-                            <input class="w-full bg-transparent border-0 border-b border-gray-300 dark:border-gray-700 px-0 py-2 text-gray-900 dark:text-white placeholder-gray-400 focus:ring-0 focus:border-gray-900 dark:focus:border-white transition-colors text-sm" id="phone" name="phone" type="text" required placeholder="+855 12 345 678">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400 mb-2" for="size">Preferred Size</label>
-                            <select class="w-full bg-transparent border-0 border-b border-gray-300 dark:border-gray-700 px-0 py-2 text-gray-900 dark:text-white focus:ring-0 focus:border-gray-900 dark:focus:border-white transition-colors text-sm" id="size" name="size" required>
-                                <option value="" disabled selected class="text-gray-900">Select Size</option>
-                                <option value="S" class="text-gray-900">Small</option>
-                                <option value="M" class="text-gray-900">Medium</option>
-                                <option value="L" class="text-gray-900">Large</option>
-                                <option value="XL" class="text-gray-900">Extra Large</option>
-                            </select>
+                            <input class="w-full bg-transparent border-0 border-b border-gray-300 dark:border-gray-700 px-0 py-2 text-gray-900 dark:text-white placeholder-gray-400 focus:ring-0 focus:border-gray-900 dark:focus:border-white transition-colors text-sm" id="phone" name="phone" type="text" value="{{ old('phone') }}" required placeholder="+855 12 345 678">
                         </div>
 
                         <div>
                             <label class="block text-xs font-semibold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400 mb-2" for="address">Shipping Address</label>
-                            <textarea class="w-full bg-transparent border-0 border-b border-gray-300 dark:border-gray-700 px-0 py-2 text-gray-900 dark:text-white placeholder-gray-400 focus:ring-0 focus:border-gray-900 dark:focus:border-white transition-colors text-sm h-16 resize-none" id="address" name="address" required placeholder="123 Street Name, City"></textarea>
+                            <textarea class="w-full bg-transparent border-0 border-b border-gray-300 dark:border-gray-700 px-0 py-2 text-gray-900 dark:text-white placeholder-gray-400 focus:ring-0 focus:border-gray-900 dark:focus:border-white transition-colors text-sm h-16 resize-none" id="address" name="address" required placeholder="123 Street Name, City">{{ old('address') }}</textarea>
                         </div>
                     </div>
 
@@ -128,7 +145,7 @@
                     <div id="khqr-section" class="mb-8 bg-white dark:bg-black border border-gray-200 dark:border-gray-800 rounded-sm p-6 text-center transition-all duration-300">
                         <div class="flex justify-center mb-4">
                             <div class="p-2 bg-white rounded-sm shadow-sm border border-gray-100 dark:border-gray-800">
-                                <img src="{{ asset('images/khqr.jpg') }}" alt="KHQR" class="w-40 h-auto" onerror="this.src='https://placehold.co/400x400/02478f/white?text=KHQR+DA+PANHA'">
+                                <img src="{{ route('image.khqr') }}" alt="KHQR" class="w-40 h-auto" onerror="this.src='https://placehold.co/400x400/02478f/white?text=KHQR+DA+PANHA'">
                             </div>
                         </div>
 

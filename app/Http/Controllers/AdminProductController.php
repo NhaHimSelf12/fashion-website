@@ -12,25 +12,22 @@ class AdminProductController extends Controller
 {
     public function index()
     {
-        if (Auth::user()->role !== 'admin') return redirect('/');
-        $products = Product::with('category')->get();
+        $products = Product::with('category')->latest()->get();
         return view('admin.products.index', compact('products'));
     }
 
     public function create()
     {
-        if (Auth::user()->role !== 'admin') return redirect('/');
         $categories = Category::all();
         return view('admin.products.create', compact('categories'));
     }
 
     public function store(Request $request)
     {
-        if (Auth::user()->role !== 'admin') return redirect('/');
         $request->validate([
             'name' => 'required|string|max:255',
             'category_id' => 'nullable|exists:categories,id',
-            'price' => 'required|numeric',
+            'price' => 'required|numeric|min:0',
             'description' => 'nullable|string',
             'image_file' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'stock' => 'nullable|integer|min:0',
@@ -50,18 +47,16 @@ class AdminProductController extends Controller
 
     public function edit(Product $product)
     {
-        if (Auth::user()->role !== 'admin') return redirect('/');
         $categories = Category::all();
         return view('admin.products.create', compact('product', 'categories'));
     }
 
     public function update(Request $request, Product $product)
     {
-        if (Auth::user()->role !== 'admin') return redirect('/');
         $request->validate([
             'name' => 'required|string|max:255',
             'category_id' => 'nullable|exists:categories,id',
-            'price' => 'required|numeric',
+            'price' => 'required|numeric|min:0',
             'description' => 'nullable|string',
             'image_file' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'stock' => 'nullable|integer|min:0',
@@ -81,7 +76,6 @@ class AdminProductController extends Controller
 
     public function destroy(Product $product)
     {
-        if (Auth::user()->role !== 'admin') return redirect('/');
         $product->delete();
         return redirect()->route('admin.products.index')->with('success', 'Product deleted.');
     }

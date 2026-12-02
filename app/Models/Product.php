@@ -20,4 +20,38 @@ class Product extends Model
     {
         return $this->hasMany(OrderItem::class);
     }
+
+    public function wishlists()
+    {
+        return $this->hasMany(Wishlist::class);
+    }
+
+    public function effectivePrice(): float
+    {
+        $price = (float) $this->price;
+        $discount = (int) ($this->discount_percent ?? 0);
+
+        if ($discount > 0) {
+            return round($price - ($price * $discount / 100), 2);
+        }
+
+        return round($price, 2);
+    }
+
+    public function imageUrl(): string
+    {
+        if (empty($this->image)) {
+            return asset('images/logo.jpg');
+        }
+
+        if (str_starts_with($this->image, 'data:')) {
+            return route('image.product', $this->id);
+        }
+
+        if (str_starts_with($this->image, 'http')) {
+            return $this->image;
+        }
+
+        return asset($this->image);
+    }
 }

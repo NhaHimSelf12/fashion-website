@@ -46,12 +46,14 @@
             <tbody>
                 @forelse($orders as $order)
                 <tr class="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:bg-gray-800/50">
-                    <td class="py-3 px-4 font-medium text-gray-800 dark:text-white">{{ $order->order_number }}</td>
+                    <td class="py-3 px-4 font-medium text-gray-800 dark:text-white">
+                        <a href="{{ route('admin.orders.show', $order->id) }}" class="hover:underline">{{ $order->order_number }}</a>
+                    </td>
                     <td class="py-3 px-4">{{ $order->name }}</td>
                     <td class="py-3 px-4">{{ $order->phone }}</td>
                     <td class="py-3 px-4">{{ $order->created_at->format('M d, Y H:i') }}</td>
                     <td class="py-3 px-4">
-                        <span class="px-2 py-1 text-xs rounded-full {{ $order->status == 'pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800' }}">
+                        <span class="px-2 py-1 text-xs rounded-full {{ $order->statusBadgeClass() }}">
                             {{ ucfirst($order->status) }}
                         </span>
                     </td>

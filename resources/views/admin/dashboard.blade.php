@@ -61,8 +61,8 @@
           <p class="text-xs font-medium uppercase tracking-[0.3em] text-gray-400 mb-1">Latest Activity</p>
           <h2 class="font-serif text-2xl font-bold text-gray-900 dark:text-white">Recent Orders</h2>
         </div>
-        <a href="{{ route('admin.reports') }}" class="group text-xs font-semibold uppercase tracking-[0.2em] text-gray-900 dark:text-white flex items-center gap-2">
-          <span class="border-b border-gray-300 group-hover:border-gray-900 dark:group-hover:border-white pb-0.5 transition-colors">View All</span>
+        <a href="{{ route('admin.orders.index') }}" class="group text-xs font-semibold uppercase tracking-[0.2em] text-gray-900 dark:text-white flex items-center gap-2">
+          <span class="border-b border-gray-300 group-hover:border-gray-900 dark:group-hover:border-white pb-0.5 transition-colors">Manage Orders</span>
           <i class="fa-solid fa-arrow-right-long transition-transform duration-300 group-hover:translate-x-1"></i>
         </a>
       </div>
@@ -79,7 +79,9 @@
           <tbody id="orders">
             @forelse($recentOrders as $order)
                 <tr class="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors duration-300">
-                    <td class="py-4 px-4 font-medium text-gray-900 dark:text-white">{{ $order->order_number }}</td>
+                    <td class="py-4 px-4 font-medium text-gray-900 dark:text-white">
+                        <a href="{{ route('admin.orders.show', $order->id) }}" class="hover:underline">{{ $order->order_number }}</a>
+                    </td>
                     <td class="py-4 px-4 text-gray-600 dark:text-gray-300">{{ $order->name }}</td>
                     <td class="py-4 px-4 text-sm text-gray-400 dark:text-gray-500">{{ $order->created_at->format('M d, Y') }}</td>
                     <td class="py-4 px-4 font-serif font-bold text-gray-900 dark:text-white text-right">${{ number_format($order->total, 2) }}</td>
@@ -99,6 +101,22 @@
       <p class="text-xs font-medium uppercase tracking-[0.3em] text-gray-400 mb-1">Shortcuts</p>
       <h2 class="font-serif text-2xl font-bold text-gray-900 dark:text-white mb-6">Quick Actions</h2>
       <div class="space-y-3" id="actions">
+          <a href="{{ route('admin.orders.index') }}" class="group flex items-center p-4 border border-gray-200 dark:border-gray-800 hover:border-gray-900 dark:hover:border-white hover:shadow-lg transition-all duration-300">
+            <div class="w-11 h-11 shrink-0 border border-gray-200 dark:border-gray-700 flex items-center justify-center mr-4 text-gray-400 group-hover:bg-gray-900 group-hover:border-gray-900 group-hover:text-white dark:group-hover:bg-white dark:group-hover:border-white dark:group-hover:text-gray-900 transition-all duration-300">
+              <i class="fa-solid fa-receipt"></i>
+            </div>
+            <div class="flex-1">
+              <p class="font-semibold text-gray-900 dark:text-white text-sm uppercase tracking-wide">
+                Manage Orders
+                @if(isset($pendingOrders) && $pendingOrders > 0)
+                  <span class="ml-2 px-2 py-0.5 text-[10px] rounded-full bg-yellow-100 text-yellow-800">{{ $pendingOrders }} pending</span>
+                @endif
+              </p>
+              <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Verify receipts &amp; update status</p>
+            </div>
+            <i class="fa-solid fa-arrow-right-long text-gray-300 dark:text-gray-600 group-hover:text-gray-900 dark:group-hover:text-white transition-all duration-300 group-hover:translate-x-1"></i>
+          </a>
+
           <a href="{{ route('admin.products.index') }}" class="group flex items-center p-4 border border-gray-200 dark:border-gray-800 hover:border-gray-900 dark:hover:border-white hover:shadow-lg transition-all duration-300">
             <div class="w-11 h-11 shrink-0 border border-gray-200 dark:border-gray-700 flex items-center justify-center mr-4 text-gray-400 group-hover:bg-gray-900 group-hover:border-gray-900 group-hover:text-white dark:group-hover:bg-white dark:group-hover:border-white dark:group-hover:text-gray-900 transition-all duration-300">
               <i class="fa-solid fa-shirt"></i>

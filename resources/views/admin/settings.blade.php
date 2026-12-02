@@ -20,7 +20,7 @@
         <div class="mb-6">
             <label class="block text-gray-700 dark:text-gray-200 font-bold mb-2">Current KHQR Image</label>
             <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800/50 inline-block">
-                <img src="{{ asset('images/khqr.jpg') }}?v={{ time() }}" alt="Current KHQR" class="w-48 h-auto rounded shadow-sm" onerror="this.src='https://placehold.co/400x400/02478f/white?text=No+KHQR+Found'">
+                <img src="{{ route('image.khqr') }}?v={{ time() }}" alt="Current KHQR" class="w-48 h-auto rounded shadow-sm" onerror="this.src='https://placehold.co/400x400/02478f/white?text=No+KHQR+Found'">
             </div>
         </div>
 
@@ -35,4 +35,12 @@
         </button>
     </form>
 </div>
+
+@if(isset($webhookUrl))
+<div class="glass-card rounded-3xl shadow-sm p-8 max-w-2xl mx-auto mt-8">
+    <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-4 border-b border-gray-200 dark:border-gray-700 pb-4">Telegram Interactive Webhook</h2>
+    <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">Register this webhook URL with Telegram Bot API to enable one-tap <strong>Confirm / Cancel</strong> buttons on new order alerts:</p>
+    <code class="block w-full p-3 rounded-lg bg-gray-100 dark:bg-gray-800 text-xs text-gray-800 dark:text-gray-200 break-all">{{ $webhookUrl }}</code>
+</div>
+@endif
 @endsection

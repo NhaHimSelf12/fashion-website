@@ -349,6 +349,12 @@
                                     <a href="{{ route('profile') }}"
                                         class="block px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-primary/5 hover:text-primary dark:hover:bg-gray-700 transition"><i
                                             class="fa-solid fa-user-pen w-6 text-center"></i> Profile</a>
+                                    <a href="{{ route('orders.index') }}"
+                                        class="block px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-primary/5 hover:text-primary dark:hover:bg-gray-700 transition"><i
+                                            class="fa-solid fa-box-open w-6 text-center"></i> My Orders</a>
+                                    <a href="{{ route('wishlist.index') }}"
+                                        class="block px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-primary/5 hover:text-primary dark:hover:bg-gray-700 transition"><i
+                                            class="fa-regular fa-heart w-6 text-center"></i> Wishlist</a>
                                     <form method="POST" action="{{ route('logout') }}">
                                         @csrf
                                         <button type="submit"
@@ -476,10 +482,10 @@
                 <span class="text-[9px] font-semibold uppercase tracking-widest mt-0.5">Cart</span>
             </a>
 
-            <a href="{{ route('category') }}"
-                class="flex flex-col items-center justify-center w-full h-full text-gray-500 hover:text-primary dark:hover:text-white transition-colors {{ request()->routeIs('category') ? 'text-primary dark:text-white' : '' }}">
+            <a href="{{ Auth::check() ? route('wishlist.index') : route('login') }}"
+                class="flex flex-col items-center justify-center w-full h-full text-gray-500 hover:text-primary dark:hover:text-white transition-colors {{ request()->routeIs('wishlist.*') ? 'text-primary dark:text-white' : '' }}">
                 <i
-                    class="fa-regular fa-heart text-[22px] mb-1 {{ request()->routeIs('category') ? 'scale-110 font-solid text-primary dark:text-white' : '' }} transition-transform"></i>
+                    class="fa-regular fa-heart text-[22px] mb-1 {{ request()->routeIs('wishlist.*') ? 'scale-110 font-solid text-primary dark:text-white' : '' }} transition-transform"></i>
                 <span class="text-[9px] font-semibold uppercase tracking-widest mt-0.5">Wishlist</span>
             </a>
 
@@ -586,6 +592,45 @@
                         btn.disabled = false;
                         showToast('Error adding to cart', 'error');
                     });
+            });
+        });
+
+        // Global AJAX Wishlist Toggle
+        document.querySelectorAll('form[action="{{ route('wishlist.toggle') }}"]').forEach(form => {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                @guest
+                    window.location.href = "{{ route('login') }}";
+                    return;
+                @endguest
+
+                const btn = this.querySelector('button[type="submit"]');
+                const icon = btn ? btn.querySelector('i') : null;
+                const formData = new FormData(this);
+
+                fetch(this.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    }
+                })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success && icon) {
+                            if (data.wishlisted) {
+                                icon.classList.remove('fa-regular');
+                                icon.classList.add('fa-solid', 'text-red-500');
+                            } else {
+                                icon.classList.remove('fa-solid', 'text-red-500');
+                                icon.classList.add('fa-regular');
+                            }
+                            showToast(data.message, 'success');
+                        }
+                    })
+                    .catch(() => showToast('Error updating wishlist', 'error'));
             });
         });
 

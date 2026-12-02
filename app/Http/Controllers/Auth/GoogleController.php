@@ -34,7 +34,8 @@ class GoogleController extends Controller
             if ($user) {
                 // If user exists, log them in
                 Auth::login($user);
-                return redirect()->route('dashboard')->with('success', 'Successfully logged in with Google.');
+                $targetRoute = $user->role === 'admin' ? 'admin.dashboard' : 'home';
+                return redirect()->route($targetRoute)->with('success', 'Successfully logged in with Google.');
             }
 
             // Otherwise, check if user exists by email
@@ -47,7 +48,8 @@ class GoogleController extends Controller
                     'avatar' => $existingUser->avatar ?? $googleUser->avatar
                 ]);
                 Auth::login($existingUser);
-                return redirect()->route('dashboard')->with('success', 'Successfully linked Google account.');
+                $targetRoute = $existingUser->role === 'admin' ? 'admin.dashboard' : 'home';
+                return redirect()->route($targetRoute)->with('success', 'Successfully linked Google account.');
             }
 
             // Create a new user
@@ -57,11 +59,11 @@ class GoogleController extends Controller
                 'google_id' => $googleUser->id,
                 'avatar' => $googleUser->avatar,
                 'password' => bcrypt(Str::random(16)), // Set random secure password
-                'role' => 'user',
+                'role' => 'customer',
             ]);
 
             Auth::login($newUser);
-            return redirect()->route('dashboard')->with('success', 'Successfully registered with Google.');
+            return redirect()->route('home')->with('success', 'Successfully registered with Google.');
 
         } catch (Exception $e) {
             return redirect('/login')->withErrors(['email' => 'Unable to login with Google. Please try again.']);

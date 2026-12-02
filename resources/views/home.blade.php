@@ -82,7 +82,7 @@
     </div>
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
       @foreach($newArrivals as $product)
-      <a href="{{ route('shop') }}" class="product-card glass-card group block reveal" style="--d:{{ ($loop->index % 4) * 0.1 }}s">
+      <a href="{{ route('product.show', $product->id) }}" class="product-card glass-card group block reveal" style="--d:{{ ($loop->index % 4) * 0.1 }}s">
         <div class="product-img-wrapper relative aspect-[3/4]">
           <img src="{{ !empty($product->image) ? (str_starts_with($product->image, 'data:') ? route('image.product', $product->id) : (str_starts_with($product->image, 'http') ? $product->image : asset($product->image))) : asset('images/logo.jpg') }}" alt="{{ $product->name }}" class="product-img w-full h-full object-cover {{ $product->stock <= 0 ? 'grayscale opacity-70' : '' }}" onerror="this.onerror=null;this.src='{{ asset('images/logo.jpg') }}';">
           @if($product->discount_percent > 0)

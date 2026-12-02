@@ -70,6 +70,31 @@
                 </button>
             </form>
         </div>
+
+        <div class="glass-card rounded-3xl p-8 mt-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">Recent Orders</h2>
+                <a href="{{ route('orders.index') }}" class="text-xs font-semibold uppercase tracking-widest text-gray-500 hover:text-gray-900 dark:hover:text-white">View All &rarr;</a>
+            </div>
+            @if(isset($recentOrders) && $recentOrders->isNotEmpty())
+                <div class="space-y-4">
+                    @foreach($recentOrders as $order)
+                        <a href="{{ route('orders.show', $order->order_number) }}" class="flex items-center justify-between p-4 rounded-xl border border-gray-100 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-600 transition">
+                            <div>
+                                <p class="font-bold text-gray-900 dark:text-white">{{ $order->order_number }}</p>
+                                <p class="text-xs text-gray-400">{{ $order->created_at->format('M d, Y H:i') }} &middot; {{ $order->orderItems->sum('quantity') }} item(s)</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="inline-block px-2.5 py-0.5 text-[10px] font-bold uppercase rounded-full {{ $order->statusBadgeClass() }}">{{ $order->status }}</span>
+                                <p class="font-bold text-gray-900 dark:text-white mt-1">${{ number_format($order->total, 2) }}</p>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            @else
+                <p class="text-sm text-gray-500 dark:text-gray-400">You have not placed any orders yet.</p>
+            @endif
+        </div>
     </div>
 </div>
 @endsection

@@ -46,9 +46,14 @@
             </div>
         </div>
         
-        <a href="{{ route('home') }}" class="bg-primary hover:bg-indigo-700 text-white font-bold py-4 px-8 rounded-xl transition duration-300 shadow-lg hover:shadow-xl inline-block w-full sm:w-auto animate-fade-up" style="animation-delay: 0.8s; opacity: 0;">
-            <i class="fa-solid fa-house mr-2"></i> Return to Home
-        </a>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center animate-fade-up" style="animation-delay: 0.8s; opacity: 0;">
+            <a href="{{ route('orders.show', $order['order_id']) }}" class="border border-gray-900 dark:border-white text-gray-900 dark:text-white hover:bg-gray-900 hover:text-white dark:hover:bg-white dark:hover:text-gray-900 font-bold py-4 px-8 rounded-xl transition duration-300 inline-block w-full sm:w-auto">
+                <i class="fa-solid fa-box-open mr-2"></i> Track Order
+            </a>
+            <a href="{{ route('home') }}" class="bg-primary hover:bg-indigo-700 text-white font-bold py-4 px-8 rounded-xl transition duration-300 shadow-lg hover:shadow-xl inline-block w-full sm:w-auto">
+                <i class="fa-solid fa-house mr-2"></i> Return to Home
+            </a>
+        </div>
     </div>
 </div>
 

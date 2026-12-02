@@ -15,26 +15,23 @@ class AdminCategoryController extends Controller
 
     public function index()
     {
-        if (Auth::user()->role !== 'admin') return redirect('/');
         $categories = Category::all();
         return view('admin.categories.index', compact('categories'));
     }
 
     public function create()
     {
-        if (Auth::user()->role !== 'admin') return redirect('/');
-        return view('admin.categories.create');
+        return redirect()->route('admin.categories.index');
     }
 
     public function store(Request $request)
     {
-        if (Auth::user()->role !== 'admin') return redirect('/');
         $request->validate([
             'name' => 'required|string|max:255',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
         ]);
         
-        $data = $request->all();
+        $data = $request->only(['name']);
         if ($request->hasFile('image')) {
             $image = $request->file('image');
             $data['image'] = 'data:image/' . $image->extension() . ';base64,' . base64_encode(file_get_contents($image->path()));
@@ -46,20 +43,18 @@ class AdminCategoryController extends Controller
 
     public function edit(Category $category)
     {
-        if (Auth::user()->role !== 'admin') return redirect('/');
         $categories = Category::all();
         return view('admin.categories.index', compact('categories', 'category'));
     }
 
     public function update(Request $request, Category $category)
     {
-        if (Auth::user()->role !== 'admin') return redirect('/');
         $request->validate([
             'name' => 'required|string|max:255',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
         ]);
 
-        $data = $request->all();
+        $data = $request->only(['name']);
         if ($request->hasFile('image')) {
             $image = $request->file('image');
             $data['image'] = 'data:image/' . $image->extension() . ';base64,' . base64_encode(file_get_contents($image->path()));
@@ -76,7 +71,6 @@ class AdminCategoryController extends Controller
 
     public function destroy(Category $category)
     {
-        if (Auth::user()->role !== 'admin') return redirect('/');
         $category->delete();
         return redirect()->route('admin.categories.index')->with('success', 'Category deleted.');
     }
