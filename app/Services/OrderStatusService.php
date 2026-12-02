@@ -36,12 +36,14 @@ class OrderStatusService
             } elseif ($previousStatus === 'cancelled' && $newStatus !== 'cancelled') {
                 foreach ($order->orderItems as $item) {
                     if ($item->product_id) {
-                        $product = Product::where('id', $item->product_id)->lockForUpdate()->first();
-                        if ($product && $product->stock < $item->quantity) {
-                            throw new \RuntimeException("Insufficient stock to reopen order for {$product->name}.");
-                        }
-                        if ($product) {
-                            $product->decrement('stock', $item->quantity);
+                        $affected = Product::where('id', $item->product_id)
+                            ->where('stock', '>=', $item->quantity)
+                            ->decrement('stock', $item->quantity);
+
+                        if ($affected === 0) {
+                            $product = Product::find($item->product_id);
+                            $name = $product ? $product->name : "#{$item->product_id}";
+                            throw new \DomainException("Insufficient stock to reopen order for {$name}.");
                         }
                     }
                 }

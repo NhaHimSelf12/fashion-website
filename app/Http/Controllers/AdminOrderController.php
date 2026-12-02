@@ -49,7 +49,7 @@ class AdminOrderController extends Controller
 
         try {
             $this->orderStatusService->updateStatus($order, $request->input('status'));
-        } catch (\RuntimeException $e) {
+        } catch (\DomainException $e) {
             return back()->with('error', $e->getMessage());
         }
 

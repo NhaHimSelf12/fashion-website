@@ -416,7 +416,7 @@ class ShopController extends Controller
                     $receiptHash
                 );
             });
-        } catch (\RuntimeException $e) {
+        } catch (\DomainException $e) {
             return back()->with('error', $e->getMessage());
         }
 
@@ -546,7 +546,7 @@ class ShopController extends Controller
                     $sessionId
                 );
             });
-        } catch (\RuntimeException $e) {
+        } catch (\DomainException $e) {
             return redirect()->route('cart')->with('error', $e->getMessage());
         }
 
@@ -673,7 +673,7 @@ class ShopController extends Controller
         foreach ($cart as $key => $item) {
             $productIds[] = (int) ($item['product_id'] ?? $key);
         }
-        $products = Product::whereIn('id', array_unique($productIds))->lockForUpdate()->get()->keyBy('id');
+        $products = Product::whereIn('id', array_unique($productIds))->get()->keyBy('id');
 
         $total = 0.0;
         $sizes = [];
@@ -686,17 +686,21 @@ class ShopController extends Controller
             $product = $products->get($productId);
 
             if (!$product) {
-                throw new \RuntimeException('A product in your cart no longer exists.');
+                throw new \DomainException('A product in your cart no longer exists.');
             }
-            if ($product->stock < $qty) {
-                throw new \RuntimeException("Insufficient stock for {$product->name} (available: {$product->stock}).");
+
+            $affected = Product::where('id', $product->id)
+                ->where('stock', '>=', $qty)
+                ->decrement('stock', $qty);
+
+            if ($affected === 0) {
+                $freshStock = (int) Product::where('id', $product->id)->value('stock');
+                throw new \DomainException("Insufficient stock for {$product->name} (available: {$freshStock}).");
             }
 
             $unitPrice = $product->effectivePrice();
             $total += $unitPrice * $qty;
             $sizes[] = $size;
-
-            $product->decrement('stock', $qty);
 
             $linePayloads[] = [
                 'product' => $product,
