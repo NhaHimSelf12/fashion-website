@@ -420,7 +420,13 @@ class ShopController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        $this->telegramService->sendOrderAlert($order, $itemsText, $receiptFile->path(), '🛍️ *New Order Received!*');
+        $this->telegramService->sendOrderAlert(
+            $order,
+            $itemsText,
+            $receiptFile->path(),
+            '🛍️ *New Order Received!*',
+            $verification['note'] ?? null
+        );
 
         session()->forget('cart');
         $this->storeLastOrderInSession($order);

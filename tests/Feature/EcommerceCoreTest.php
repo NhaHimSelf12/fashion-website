@@ -313,4 +313,65 @@ class EcommerceCoreTest extends TestCase
         $this->actingAs($admin)->get(route('image.receipt', $order->id))->assertOk();
         $this->actingAs($other)->get(route('image.receipt', $order->id))->assertForbidden();
     }
+
+    public function test_receipt_verification_rejects_on_ai_fail(): void
+    {
+        Storage::fake('public');
+        config(['services.gemini.api_key' => 'test-gemini-key']);
+
+        $user = $this->createCustomer();
+        $product = $this->createProduct(['price' => 10.00, 'stock' => 5]);
+
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [[
+                    'content' => ['parts' => [['text' => '{"status":"FAIL","reason":"Amount too low"}']]],
+                ]],
+            ], 200),
+            'api.telegram.org/*' => Http::response(['ok' => true], 200),
+        ]);
+
+        $this->actingAs($user)->post(route('cart.add'), ['product_id' => $product->id, 'quantity' => 1]);
+
+        $this->actingAs($user)
+            ->post(route('checkout'), [
+                'name' => 'Dara',
+                'phone' => '012111222',
+                'address' => 'PP',
+                'receipt' => UploadedFile::fake()->image('bad.jpg'),
+            ])
+            ->assertSessionHas('error');
+
+        $this->assertEquals(0, Order::count());
+    }
+
+    public function test_receipt_verification_falls_back_on_gemini_503(): void
+    {
+        Storage::fake('public');
+        config(['services.gemini.api_key' => 'test-gemini-key']);
+
+        $user = $this->createCustomer();
+        $product = $this->createProduct(['price' => 10.00, 'stock' => 5]);
+
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'error' => ['code' => 503, 'message' => 'High demand', 'status' => 'UNAVAILABLE'],
+            ], 503),
+            'api.telegram.org/*' => Http::response(['ok' => true], 200),
+        ]);
+
+        $this->actingAs($user)->post(route('cart.add'), ['product_id' => $product->id, 'quantity' => 1]);
+
+        $this->actingAs($user)
+            ->post(route('checkout'), [
+                'name' => 'Dara',
+                'phone' => '012111222',
+                'address' => 'PP',
+                'receipt' => UploadedFile::fake()->image('good.jpg'),
+            ])
+            ->assertRedirect(route('success'));
+
+        $this->assertEquals(1, Order::count());
+        $this->assertEquals('pending', Order::first()->status);
+    }
 }

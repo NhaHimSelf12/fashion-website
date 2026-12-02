@@ -24,7 +24,7 @@ class TelegramService
     /**
      * Send a new order alert (with optional receipt photo) and inline action buttons.
      */
-    public function sendOrderAlert(Order $order, string $itemsText, ?string $receiptPath = null, string $header = '🛍️ *New Order Received!*'): void
+    public function sendOrderAlert(Order $order, string $itemsText, ?string $receiptPath = null, string $header = '🛍️ *New Order Received!*', ?string $aiNote = null): void
     {
         if (!$this->isConfigured()) {
             return;
@@ -35,7 +35,9 @@ class TelegramService
             . "👤 *Customer:* {$order->name}\n"
             . "📞 *Phone:* {$order->phone}\n"
             . "📍 *Address:* {$order->address}\n"
-            . "💳 *Payment:* " . strtoupper($order->payment_method ?? 'khqr') . "\n\n"
+            . "💳 *Payment:* " . strtoupper($order->payment_method ?? 'khqr') . "\n"
+            . ($aiNote ? "🤖 *Receipt Check:* {$aiNote}\n" : '')
+            . "\n"
             . "📝 *Order Items:*\n{$itemsText}\n"
             . "💰 *Total Amount:* $" . number_format((float) $order->total, 2);
 
